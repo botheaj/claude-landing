@@ -38,6 +38,7 @@
     .entry h3 { font-size: 1.25rem; }
     .entry p { margin: .25rem 0 0; color: #374151; }
     .entry .link { margin-top: .5rem; }
+    .entry .link a + a { margin-left: 1rem; }
 
     footer { text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; }
     footer .social { margin-bottom: 1rem; }
@@ -78,6 +79,10 @@
         n.append(...kids);
         return n;
     };
+    // An entry with "downloads" lists those; any other links to its site.
+    const links = p => p.downloads
+        ? p.downloads.map(d => el('a', { href: d.url, textContent: d.label }))
+        : [el('a', { href: p.url, textContent: new URL(p.url).host })];
     const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
     fetch('projects.json')
@@ -100,7 +105,7 @@
                     section.append(el('article', { className: 'entry' },
                         el('h3', { textContent: p.name }),
                         el('p', { textContent: p.description || '' }),
-                        el('p', { className: 'link' }, el('a', { href: p.url, textContent: new URL(p.url).host }))));
+                        el('p', { className: 'link' }, ...links(p))));
                 }
                 list.append(section);
             }
