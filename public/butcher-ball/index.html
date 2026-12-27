@@ -27,6 +27,7 @@
 
     .release { margin-bottom: 2rem; }
     .release h2 { font-size: 1.25rem; }
+    .latest { display: inline-block; margin-left: .25rem; padding: 0 .5rem; border-radius: 999px; background: #dcfce7; color: #14532d; font-size: .75rem; vertical-align: middle; }
     .release p { margin: .25rem 0 0; color: #374151; }
     .release .links { display: flex; flex-wrap: wrap; column-gap: 1rem; margin-top: .5rem; }
 </style>
@@ -55,9 +56,11 @@
         .then(r => r.json())
         .then(releases => {
             const list = document.getElementById('list');
-            for (const r of releases) {
+            for (const [i, r] of releases.entries()) {
+                // The list is newest first, so the first entry is the latest.
+                const tag = i === 0 ? [' ', el('span', { className: 'latest', textContent: 'Latest' })] : [];
                 list.append(el('article', { className: 'release' },
-                    el('h2', { textContent: r.version }),
+                    el('h2', {}, r.version, ...tag),
                     el('p', { textContent: r.date }),
                     el('p', { className: 'links' },
                         el('a', { href: zip('linux', r.version), textContent: 'Linux (' + size(r.linux) + ')' }),
