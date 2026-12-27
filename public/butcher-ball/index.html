@@ -22,8 +22,12 @@
     a { color: #1d4ed8; text-decoration: underline; }
     a:hover { color: #2563eb; }
 
-    h1 { text-align: center; font-size: 2.25rem; line-height: 1.2; margin-bottom: 3rem; }
+    h1 { text-align: center; font-size: 2.25rem; line-height: 1.2; margin-bottom: 1.5rem; }
     @media (min-width: 768px) { h1 { font-size: 3rem; } }
+
+    nav { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2.5rem; border-bottom: 1px solid #e5e7eb; }
+    nav a { padding: .25rem .5rem; color: #4b5563; text-decoration: none; border-bottom: 2px solid transparent; }
+    nav a[aria-current] { color: #111827; font-weight: 600; border-bottom-color: #111827; }
 
     .release { margin-bottom: 2rem; }
     .release h2 { font-size: 1.25rem; }
@@ -36,10 +40,16 @@
 
 <h1>Butcher Ball</h1>
 
+<nav>
+    <a href="./">Releases</a>
+    <a href="#test">Test</a>
+</nav>
+
 <main id="list"></main>
 
 <script>
-    // Releases live in releases.json, newest first. Sizes are the zips' sizes in bytes.
+    // Releases live in releases.json and test builds in tests.json, each newest first.
+    // Sizes are the zips' sizes in bytes.
     // Where the files are and what their names start with: change them only here.
     const bucket = 'https://storage.googleapis.com/ajbothe-com-butcher-ball/';
     const prefix = 'butcher-ball';
@@ -52,22 +62,34 @@
     const zip = (os, v) => file(os + '-x86_64-v' + v + '.zip');
     const size = bytes => (bytes / 1e6).toFixed(1) + ' MB';
 
-    fetch('releases.json')
-        .then(r => r.json())
-        .then(releases => {
-            const list = document.getElementById('list');
-            for (const [i, r] of releases.entries()) {
-                // The list is newest first, so the first entry is the latest.
-                const tag = i === 0 ? [' ', el('span', { className: 'latest', textContent: 'Latest' })] : [];
-                list.append(el('article', { className: 'release' },
-                    el('h2', {}, r.version, ...tag),
-                    el('p', { textContent: r.date }),
-                    el('p', { className: 'links' },
-                        el('a', { href: zip('linux', r.version), textContent: 'Linux (' + size(r.linux) + ')' }),
-                        el('a', { href: zip('windows', r.version), textContent: 'Windows (' + size(r.windows) + ')' }),
-                        el('a', { href: file('SHA256SUMS-v' + r.version + '.txt'), textContent: 'Checksums' }))));
-            }
-        });
+    const article = (r, i) => {
+        // The lists are newest first, so the first entry is the latest.
+        const tag = i === 0 ? [' ', el('span', { className: 'latest', textContent: 'Latest' })] : [];
+        return el('article', { className: 'release' },
+            el('h2', {}, r.version, ...tag),
+            el('p', { textContent: r.date }),
+            el('p', { className: 'links' },
+                el('a', { href: zip('linux', r.version), textContent: 'Linux (' + size(r.linux) + ')' }),
+                el('a', { href: zip('windows', r.version), textContent: 'Windows (' + size(r.windows) + ')' }),
+                el('a', { href: file('SHA256SUMS-v' + r.version + '.txt'), textContent: 'Checksums' })));
+    };
+
+    // #test opens the test builds; anything else opens the releases.
+    const lists = {};
+    const load = name => lists[name] ??= fetch(name).then(r => r.json());
+    const show = async () => {
+        const test = location.hash === '#test';
+        for (const a of document.querySelectorAll('nav a')) {
+            if ((a.hash === '#test') === test) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+        }
+        const entries = await load(test ? 'tests.json' : 'releases.json');
+        // The tab may have changed while the list was loading.
+        if (test === (location.hash === '#test'))
+            document.getElementById('list').replaceChildren(...entries.map(article));
+    };
+    addEventListener('hashchange', show);
+    show();
 </script>
 </body>
 </html>
