@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Loose Ball</title>
+<title>Butcher Ball</title>
 <style>
     * { box-sizing: border-box; }
     body {
@@ -33,19 +33,22 @@
 </head>
 <body>
 
-<h1>Loose Ball</h1>
+<h1>Butcher Ball</h1>
 
 <main id="list"></main>
 
 <script>
     // Releases live in releases.json, newest first. Sizes are the zips' sizes in bytes.
+    // Where the files are and what their names start with: change them only here.
     const bucket = 'https://storage.googleapis.com/ajbothe-com-loose-ball/';
+    const prefix = 'loose-ball';
+    const file = rest => bucket + prefix + '-' + rest;
     const el = (tag, props = {}, ...kids) => {
         const n = Object.assign(document.createElement(tag), props);
         n.append(...kids);
         return n;
     };
-    const zip = (os, v) => bucket + 'loose-ball-' + os + '-x86_64-v' + v + '.zip';
+    const zip = (os, v) => file(os + '-x86_64-v' + v + '.zip');
     const size = bytes => (bytes / 1e6).toFixed(1) + ' MB';
 
     fetch('releases.json')
@@ -59,7 +62,7 @@
                     el('p', { className: 'links' },
                         el('a', { href: zip('linux', r.version), textContent: 'Linux (' + size(r.linux) + ')' }),
                         el('a', { href: zip('windows', r.version), textContent: 'Windows (' + size(r.windows) + ')' }),
-                        el('a', { href: bucket + 'loose-ball-SHA256SUMS-v' + r.version + '.txt', textContent: 'Checksums' }))));
+                        el('a', { href: file('SHA256SUMS-v' + r.version + '.txt'), textContent: 'Checksums' }))));
             }
         });
 </script>
