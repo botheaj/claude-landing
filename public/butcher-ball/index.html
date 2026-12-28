@@ -49,7 +49,7 @@
 
 <script>
     // Releases live in releases.json and test builds in tests.json, each newest first.
-    // Sizes are the zips' sizes in bytes.
+    // Sizes are the zips' sizes in bytes. "web": true means there is a browser build too.
     // Where the files are and what their names start with: change them only here.
     const bucket = 'https://storage.googleapis.com/ajbothe-com-butcher-ball/';
     const prefix = 'butcher-ball';
@@ -69,6 +69,7 @@
             el('h2', {}, r.version, ...tag),
             el('p', { textContent: r.date }),
             el('p', { className: 'links' },
+                ...(r.web ? [el('a', { href: bucket + 'web/' + r.version + '/index.html', textContent: 'Browser' })] : []),
                 el('a', { href: zip('linux', r.version), textContent: 'Linux (' + size(r.linux) + ')' }),
                 el('a', { href: zip('windows', r.version), textContent: 'Windows (' + size(r.windows) + ')' }),
                 el('a', { href: file('SHA256SUMS-v' + r.version + '.txt'), textContent: 'Checksums' })));
