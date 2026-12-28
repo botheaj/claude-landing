@@ -1,4 +1,5 @@
 [
+  {"version": "0.4.0-test-6", "date": "Dec 27, 2026", "linux": 84873317, "windows": 94539422, "web": true},
   {"version": "0.4.0-test-5", "date": "Dec 27, 2026", "linux": 84862943, "windows": 94528732, "web": true},
   {"version": "0.4.0-test-4", "date": "Dec 27, 2026", "linux": 84862454, "windows": 94528450, "web": true},
   {"version": "0.4.0-test-3", "date": "Dec 27, 2026", "linux": 84645791, "windows": 94312008, "web": true},
