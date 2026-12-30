@@ -1,4 +1,5 @@
 [
+  {"version": "0.5.0-pre-alpha", "date": "Dec 29, 2026", "linux": 105505376, "windows": 115170183},
   {"version": "0.4.0", "date": "Dec 27, 2026", "linux": 69224629, "windows": 78890297},
   {"version": "0.3.2", "date": "Dec 27, 2026", "linux": 31193883, "windows": 40860066},
   {"version": "0.3.1", "date": "Dec 27, 2026", "linux": 31178740, "windows": 40845292},
